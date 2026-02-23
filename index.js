@@ -35,6 +35,23 @@ class J2M {
     static to_markdown(str) {
         return (
             str
+                // Quote Blocks
+                .replace(/\{quote\}\n?([^]*?)\n?\{quote\}/gm, (match, content) => {
+                    return content
+                        .split('\n')
+                        .map((line) => `> ${line}`)
+                        .join('\n');
+                })
+                // Explicit line breaks
+                .replace(/\\\\(\n)?/g, '  \n')
+                // Horizontal ruler (use placeholder to avoid conflict with em dash)
+                .replace(/^----$/gm, 'MD_HR_PLACEHOLDER')
+                // En dash
+                .replace(/(?<!-)--(?!-)/g, '&ndash;')
+                // Em dash
+                .replace(/(?<!-)---(?!-)/g, '&mdash;')
+                // Restore Horizontal ruler
+                .replace(/MD_HR_PLACEHOLDER/g, '---')
                 // Un-Ordered Lists
                 .replace(/^[ \t]*(\*+)\s+/gm, (match, stars) => {
                     return `${Array(stars.length).join('  ')}* `;
@@ -53,8 +70,8 @@ class J2M {
                 .replace(/_(\S.*)_/g, '*$1*')
                 // Monospaced text
                 .replace(/\{\{([^}]+)\}\}/g, '`$1`')
-                // Citations (buggy)
-                // .replace(/\?\?((?:.[^?]|[^?].)+)\?\?/g, '<cite>$1</cite>')
+                // Citations
+                .replace(/\?\?((?:.[^?]|[^?].)+)\?\?/g, '<cite>$1</cite>')
                 // Inserts
                 .replace(/\+([^+]*)\+/g, '<ins>$1</ins>')
                 // Superscript
@@ -70,8 +87,16 @@ class J2M {
                 )
                 // Pre-formatted text
                 .replace(/{noformat}/g, '```')
+                // Attachments
+                .replace(/\[\^(.+?)\]/g, '[$1]($1)')
+                // Anchors
+                .replace(/\{anchor:([^}]+)\}/g, '<a name="$1"></a>')
+                // Anchor links
+                .replace(/\[#([^\]]+)\]/g, '[$1](#$1)')
+                // User mentions
+                .replace(/\[~([^\]]+)\]/g, '@$1')
                 // Un-named Links
-                .replace(/\[([^|]+?)\]/g, '<$1>')
+                .replace(/\[([^|]+?)\](?!\()/g, '<$1>')
                 // Images
                 .replace(/!(.+)!/g, '![]($1)')
                 // Named Links
@@ -109,7 +134,7 @@ class J2M {
      */
     static to_jira(str) {
         const map = {
-            // cite: '??',
+            cite: '??',
             del: '-',
             ins: '+',
             sup: '^',
@@ -195,6 +220,13 @@ class J2M {
                 .replace(/<([^>]+)>/g, '[$1]')
                 // Single Paragraph Blockquote
                 .replace(/^>/gm, 'bq.')
+                // Anchors
+                .replace(/<a name="([^"]+)"><\/a>/g, '{anchor:$1}')
+                // User mentions
+                .replace(/(^|[\s\n])@([^\s@]+)/g, '$1[~$2]')
+                // Dashes (HTML entities to JIRA)
+                .replace(/&ndash;/g, '--')
+                .replace(/&mdash;/g, '---')
         );
     }
 }
