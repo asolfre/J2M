@@ -83,7 +83,7 @@ class J2M {
                 // panel into table
                 .replace(/\{panel:title=([^}]*)\}\n?([^]*?)\n?\{panel\}/gm, '\n| $1 |\n| --- |\n| $2 |')
                 // table header
-                .replace(/^[ \t]*((?:\|\|.*?)+\|\|)[ \t]*$/gm, (match, headers) => {
+                .replace(/^[ \t]*((?:\|\|(?:(?:[^|\r\n]|\|(?!\|))*))+\|\|)[ \t]*$/gm, (match, headers) => {
                     const singleBarred = headers.replace(/\|\|/g, '|');
                     return `\n${singleBarred}\n${singleBarred.replace(/\|[^|]+/g, '| --- ')}`;
                 })
@@ -120,7 +120,7 @@ class J2M {
             str
                 // Tables
                 .replace(
-                    /^\n((?:\|.*?)+\|)[ \t]*\n((?:\|\s*?-{3,}\s*?)+\|)[ \t]*\n((?:(?:\|.*?)+\|[ \t]*\n)*)$/gm,
+                    /^\n((?:\|[^|\r\n]*)+\|)[ \t]*\n((?:\|\s*?-{3,}\s*?)+\|)[ \t]*\n((?:(?:\|[^|\r\n]*)+\|[ \t]*\n)*)$/gm,
                     (match, headerLine, separatorLine, rowstr) => {
                         const headers = headerLine.match(/[^|]+(?=\|)/g);
                         const separators = separatorLine.match(/[^|]+(?=\|)/g);
